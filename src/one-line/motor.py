@@ -1,0 +1,1 @@
+def play(h,q,d,k,r=2):import numpy as n,mujoco as m;p=h.copy();a=n.pi;z=n.exp(.25j*a*(n.cos(a*min(r,max(0,(k-200)/350)))-1));p.view(complex)[14:17]*=z*z,z,z;p.reshape(2,27)[:,7:]+=n.array([8,7,8,5]+[0]*4+[7,-3,7,5]*2+[0]*4)*min(.001,(k+1)/8000);e=p-q;[m.mju_subQuat(e[i:i+3],p[i:i+4],q[i:i+4])for i in(3,30)];return 95*d*n.delete(e,[6,33])

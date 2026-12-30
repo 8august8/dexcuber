@@ -1,43 +1,60 @@
-# 双手速拧 · Two Hands
+# DexCuber
 
-**[你来打乱，让双手解](https://8august8.github.io/cube-hands/)** · [Open in English](https://8august8.github.io/cube-hands/#lang=en)
+You scramble a Rubik’s Cube. Two simulated dexterous hands solve it in your browser.
 
-拖一个角块，输入打乱公式，或点「随机打乱」。点喇叭打开拧动声。点「分享局面」，把同一道题交给朋友。
+**[Try it live](https://8august8.github.io/dexcuber/)**　·　[Watch a full solve in 33.074 s](https://8august8.github.io/dexcuber/solve.mp4)　·　[Try that scramble](https://8august8.github.io/dexcuber/#s=F%20D%27%20F%27%20R2%20U%27%20R2%20B2%20L2%20U%27%20F%27%20L2%20B%27%20U%20B2%20R2%20F2%20D%27%20R2%20B2%20L2&lang=en)　·　[中文](https://8august8.github.io/dexcuber/#lang=zh)　·　[Offline download](https://github.com/8august8/dexcuber/releases/latest)
 
-直接试手法　[食指＋中指连拨](https://8august8.github.io/cube-hands/#s=R%20U2%20R%27&lang=zh) · [Ua](https://8august8.github.io/cube-hands/#s=R2%20U%20R%20U%20R%27%20U%27%20R%27%20U%27%20R%27%20U%20R%27&lang=zh) · [Ub](https://8august8.github.io/cube-hands/#s=R%20U%27%20R%20U%20R%20U%20R%20U%27%20R%27%20U%27%20R2&lang=zh) · [橙底完整复原](https://8august8.github.io/cube-hands/#s=L%27%20D%20L%20F2%20U2%20L2%20F%27%20U%27%20L%20D%20L%27%20B%27%20L%27%20B%27%20U%20R2%20B%27%20R%20B%20L%27%20L%20U%27%20L%20U%20D%20U&lang=zh)
+[![DexCuber repeats the four-move trigger six times with two simulated hands. Click to watch the full solve.](preview.gif)](https://8august8.github.io/dexcuber/solve.mp4)
 
-点击「让双手解」看现场求解。规划后会标出十字底色，十字、前两层、OLL 和 PLL 完成时会显示分段时间。U2 旁的手指提示跟着每一拨切换，R2 也会在经过 90° 时验色。
+*This loop shows six repetitions of `R U R′ U′` in 4.781 simulated seconds. The [full video](https://8august8.github.io/dexcuber/solve.mp4) follows one scramble from the first grip to the stability check.*
 
-[![双手握住打乱的三阶魔方](cover.jpg)](https://8august8.github.io/cube-hands/)
+## Give the hands a scramble
 
-### 它能看到什么
+Drag a sticker, paste a scramble, or hit **Shuffle**. Press **Solve**. The hands pick a bottom colour, rotate the whole cube when needed and work through Cross, F2L, OLL and PLL. Turn on sound for the clicks. **Share scramble** copies a link that anyone can try.
 
-规划器只读 54 格颜色。分阶段 CFOP 先定十字与四对角棱，再认 OLL，最后认 PLL。竞速模式会提前比较顶层代价。双手从输入朝向握起，需要换方向时，手腕会一起转动魔方。
+Try a [two-finger U2](https://8august8.github.io/dexcuber/#s=R%20U2%20R%27&lang=en), [Ua](https://8august8.github.io/dexcuber/#s=R2%20U%20R%20U%20R%27%20U%27%20R%27%20U%27%20R%27%20U%20R%27&lang=en) or [Ub](https://8august8.github.io/dexcuber/#s=R%20U%27%20R%20U%20R%20U%20R%20U%27%20R%27%20U%27%20R2&lang=en). The default **Staged CFOP** mode commits to each stage in turn. **Lookahead** considers the last layer earlier and can skip stages.
 
-### 怎么计时
+## How a finger trick becomes code
 
-大字从按下按钮计到画面结束，含等待、准备和计算。仿真用时另列，从预握结束算起。在线求解的可见动作以 1× 为上限。底部的短片是实测轨迹回放。音效根据画面中的实际转角触发，默认静音。
+I started cubing in fifth grade. Last year I used two ALOHA grippers for a three-edge cycle. Now, in my first year as a PhD student, I wanted to see if a pair of five-fingered hands could do a whole solve.
 
-页面在浏览器中运行 MuJoCo。手腕使用理想化六自由度平台，每毫秒更新一次 52 路驱动。魔方通过接触转动，逐拨验色并检查末尾稳定性。偶尔会滑手，未通过会直接显示。推荐使用支持 WebGL 2 的新版桌面浏览器。
+For a U2, I told a coding agent how my index finger starts the turn and my middle finger finishes it. The other thumb and three supporting fingers keep the lower layers still. The agent wrote a controller, ran it in MuJoCo, inspected missed turns and contact forces, then revised the code. This loop is inspired by [Jiayi Weng’s Heuristic Learning](https://trinkle23897.github.io/learning-beyond-gradients/). Open **HL & Code** to scrub through the two fingers’ measured contact forces millisecond by millisecond.
 
-### 看代码
+- The [planner](src/search.js) reads 54 sticker colours. The [scheduler](src/anchor.js) connects turns, finger tricks and regrips.
+- The [controller](src/servo.js) updates 52 actuator targets at 1 kHz. After setup, only hand and wrist motion drives the cube through contact.
+- The [observer](src/observe.js) reads the simulated pieces after each quarter turn. The [audit](src/audit.js) checks the stickers, alignment, contact, limits and final stability. If the hands slip, you see the failure.
 
-点「一行代码与源码」下载浏览器物理与规划核心，或查看 Python 参考实现。单行 Python 用 LZMA 和 Base85 封装，体积包括解压执行部分，依赖和模型另计。Python 和浏览器的规划、控制策略与用时有所不同。
+## Timing and reliability
 
-| 文件 | 字节 | 范围 |
-|---|---:|---|
-| `solve.py` | 11,417 | Python 求解器和公式表 |
-| `control.py` | 52,267 | Python 求解和电机控制，需配套文件与模型 |
-| `motor.py` | 339 | 仅控制右腕 R2 往返，需模型与初始握姿 |
+The full video re-renders one browser run on its recorded clock, at 1× throughout. **33.074 s** elapsed from the click to the last frame, including planning, pre-grip and stalls. The simulation took **31.451 s** after pre-grip, including a 200 ms hold. All 65 quarter turns passed. Your wall time depends on your device.
 
-### Try a scramble
+On a [held-out set of 160 scrambles](trials.csv), the Staged CFOP physics worker passed **158/160** on the first attempt. It solved 79 of 80 browser-style shuffles and 79 of 80 uniformly sampled legal states. The two failures missed a turn. Successful runs had a median simulation time of 39.72 s and a maximum of 46.34 s. These tests ran the physics worker without drawing the scene.
 
-Drag a tile or enter Singmaster notation. The live solver runs locally in a Web Worker. A stage-by-stage CFOP planner reads the 54 sticker colours. A separate speed mode looks ahead to the last layer. Each turn is checked from the simulated pieces. The large timer measures elapsed wall time and includes stalls. The bottom strip replays recorded trials. This is a simulation with idealized wrists. The contact controller can slip or fail a check.
+This is a browser simulation with an adapted WUJI Hand model, idealized six-axis wrists, direct access to simulated state, and synthesized turn sounds. I don’t have a pair of physical dexterous hands yet. If you build them and would like to try this together, I’d love to hear from you.
 
-Try an [index–middle double flick](https://8august8.github.io/cube-hands/#s=R%20U2%20R%27&lang=en), [Ua](https://8august8.github.io/cube-hands/#s=R2%20U%20R%20U%20R%27%20U%27%20R%27%20U%27%20R%27%20U%20R%27&lang=en) or [Ub](https://8august8.github.io/cube-hands/#s=R%20U%27%20R%20U%20R%20U%20R%20U%27%20R%27%20U%27%20R2&lang=en). Press Solve to run each case live. The bottom colour and stage splits appear as the hands work.
+## Run it locally
 
-To run this static release locally, open a terminal in the repository, run `python -m http.server 8000 --bind 127.0.0.1` and visit the local address it prints.
+Download **DexCuber.html** from [Releases](https://github.com/8august8/dexcuber/releases/latest) and open it in a recent desktop browser with WebGL 2. Or run the following from the repository root and open the local address it prints.
 
-### Acknowledgements
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
 
-Inspired by [Heuristic Learning by Jiayi Weng](https://trinkle23897.github.io/learning-beyond-gradients/). The hand meshes and model were adapted from [WUJI Hand](https://github.com/wuji-technology/wuji-description). The puzzle is adapted from [MuJoCo Cube](https://github.com/google-deepmind/mujoco/tree/main/model/cube). Simulation uses [MuJoCo](https://github.com/google-deepmind/mujoco) and rendering uses [Three.js](https://threejs.org/). The OLL numbering follows the [PyCuber chart](https://github.com/adrianliaw/PyCuber/blob/master/pycuber/solver/cfop/oll_algos.csv). Original cube sounds were generated with Sound. See **Credits & licences** in the page for the bundled third-party notices.
+<details>
+<summary>Rebuild the physics worker and explore the Python versions</summary>
+
+The site ships with the worker already built. To rebuild it from the [JavaScript sources](src), run the following in a clean checkout with Node and npm.
+
+```sh
+npm install --no-save --package-lock=false three@0.182.0 esbuild@0.27.3
+npx esbuild src/worker.js --bundle --minify --target=es2020 --legal-comments=none \
+  --format=esm --external:./mujoco.js --alias:solver-table=./src/planner.mjs --outfile=physics.js
+```
+
+The [Python solver](src/python) and [single-line programs](src/one-line) are separate implementations. The 339-byte example controls only an R2 and the return turn. The 11,417-byte solver and 52,267-byte controller include their unpackers. Dependencies, hand models and other required files are separate. Open **HL & Code** for the matching packages and usage instructions.
+
+</details>
+
+## Credits and license
+
+[MIT](LICENSE) covers original DexCuber software. Models, dependencies and media have separate terms. See [third-party credits and modifications](THIRD_PARTY.md) and [full notices](NOTICES.txt) for WUJI Hand, MuJoCo, the MuJoCo cube, Three.js and PyCuber.
