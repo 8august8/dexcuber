@@ -4,6 +4,10 @@
 
 拖一个角块，输入打乱公式，或点「随机打乱」。点喇叭打开拧动声。点「分享局面」，把同一道题交给朋友。
 
+直接试手法　[食指＋中指连拨](https://8august8.github.io/cube-hands/#s=R%20U2%20R%27&lang=zh) · [Ua](https://8august8.github.io/cube-hands/#s=R2%20U%20R%20U%20R%27%20U%27%20R%27%20U%27%20R%27%20U%20R%27&lang=zh) · [Ub](https://8august8.github.io/cube-hands/#s=R%20U%27%20R%20U%20R%20U%20R%20U%27%20R%27%20U%27%20R2&lang=zh) · [橙底完整复原](https://8august8.github.io/cube-hands/#s=L%27%20D%20L%20F2%20U2%20L2%20F%27%20U%27%20L%20D%20L%27%20B%27%20L%27%20B%27%20U%20R2%20B%27%20R%20B%20L%27%20L%20U%27%20L%20U%20D%20U&lang=zh)
+
+点击「让双手解」看现场求解。规划后会标出十字底色，十字、前两层、OLL 和 PLL 完成时会显示分段时间。U2 旁的手指提示跟着每一拨切换，R2 也会在经过 90° 时验色。
+
 [![双手握住打乱的三阶魔方](cover.jpg)](https://8august8.github.io/cube-hands/)
 
 ### 它能看到什么
@@ -29,6 +33,8 @@
 ### Try a scramble
 
 Drag a tile or enter Singmaster notation. The live solver runs locally in a Web Worker. A stage-by-stage CFOP planner reads the 54 sticker colours. A separate speed mode looks ahead to the last layer. Each turn is checked from the simulated pieces. The large timer measures elapsed wall time and includes stalls. The bottom strip replays recorded trials. This is a simulation with idealized wrists. The contact controller can slip or fail a check.
+
+Try an [index–middle double flick](https://8august8.github.io/cube-hands/#s=R%20U2%20R%27&lang=en), [Ua](https://8august8.github.io/cube-hands/#s=R2%20U%20R%20U%20R%27%20U%27%20R%27%20U%27%20R%27%20U%20R%27&lang=en) or [Ub](https://8august8.github.io/cube-hands/#s=R%20U%27%20R%20U%20R%20U%20R%20U%27%20R%27%20U%27%20R2&lang=en). Press Solve to run each case live. The bottom colour and stage splits appear as the hands work.
 
 To run this static release locally, open a terminal in the repository, run `python -m http.server 8000 --bind 127.0.0.1` and visit the local address it prints.
 
